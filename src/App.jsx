@@ -83,21 +83,20 @@ function App(){
   ctx.fillText('PN 16 bar',825,305)
   ctx.fillStyle='#5d5a50';ctx.font='21px Arial';ctx.textAlign='left';ctx.fillText('№ '+(current?.meter_number||'—'),285,365)
   // Mechanical counter window with black whole-m³ drums and red decimal drums.
-  const wx=225,wy=410,ww=750,wh=180
-  ctx.fillStyle='#343633';ctx.fillRect(wx-9,wy-9,ww+18,wh+18)
+  const wx=315,wy=430,ww=570,wh=140
+  ctx.fillStyle='#343633';ctx.fillRect(wx-7,wy-7,ww+14,wh+14)
   const wg=ctx.createLinearGradient(0,wy,0,wy+wh);wg.addColorStop(0,'#bcb9aa');wg.addColorStop(.18,'#ecebe1');wg.addColorStop(.8,'#d9d6ca');wg.addColorStop(1,'#88877d')
   ctx.fillStyle=wg;ctx.fillRect(wx,wy,ww,wh)
   ctx.save();ctx.beginPath();ctx.rect(wx,wy,ww,wh);ctx.clip()
   const digits=String(whole).padStart(5,'0').slice(-5)
-  const cell=82,gap=9,total=8*cell+7*gap,startX=600-total/2
+  const cell=61,gap=8,total=8*cell+7*gap,startX=600-total/2
   for(let i=0;i<8;i++){
    const x=startX+i*(cell+gap)
-   ctx.fillStyle=i<5?'#f0efe7':'#ead2ce';ctx.fillRect(x,wy+16,cell,wh-32)
-   // tiny scale marks above the odometer window
-   ctx.strokeStyle='rgba(35,35,30,.38)';ctx.lineWidth=2
-   for(let k=0;k<8;k++){const tx=x+k*cell/8;ctx.beginPath();ctx.moveTo(tx,wy+3);ctx.lineTo(tx,wy+(k%2===0?13:8));ctx.stroke()}
+   ctx.fillStyle=i<5?'#f0efe7':'#ead2ce';ctx.fillRect(x,wy+12,cell,wh-24)
+   ctx.strokeStyle='rgba(35,35,30,.38)';ctx.lineWidth=1.5
+   for(let k=0;k<8;k++){const tx=x+k*cell/8;ctx.beginPath();ctx.moveTo(tx,wy+2);ctx.lineTo(tx,wy+(k%2===0?10:6));ctx.stroke()}
    const ch=i<5?digits[i]:fraction[i-5]
-   ctx.fillStyle=i<5?'#202322':'#b72f32';ctx.font='bold 91px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ch,x+cell/2,wy+wh/2+4)
+   ctx.fillStyle=i<5?'#202322':'#b72f32';ctx.font='bold 70px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ch,x+cell/2,wy+wh/2+3)
   }
   ctx.restore()
   ctx.textBaseline='alphabetic';ctx.textAlign='center';ctx.fillStyle='#77766e';ctx.font='20px Arial';ctx.fillText('m³',1015,535)
