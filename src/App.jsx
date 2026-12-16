@@ -66,23 +66,46 @@ function App(){
   const value=Number(record.reading_value)
   if(!Number.isFinite(value)||value<0){setNotice('Su sayğacının göstəricisi düzgün deyil.');return}
   const whole=Math.floor(value),fraction=Math.round((value-whole)*1000).toString().padStart(3,'0')
-  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=720
+  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=900
   const ctx=canvas.getContext('2d')
-  const grad=ctx.createLinearGradient(0,0,1200,720);grad.addColorStop(0,'#102b3b');grad.addColorStop(1,'#174c65');ctx.fillStyle=grad;ctx.fillRect(0,0,1200,720)
-  ctx.fillStyle='#ffffff';ctx.font='600 38px Arial';ctx.fillText('AZƏRSU  ·  SU SAYĞACI GÖSTƏRİCİSİ',76,90)
-  ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.roundRect(64,140,1072,390,28);ctx.fill()
-  ctx.fillStyle='#dcebf1';ctx.font='28px Arial';ctx.fillText('SAYĞACIN GÖSTƏRİCİSİ',100,220)
-  const digits=String(whole).padStart(5,'0').slice(-7)
-  const totalWidth=(digits.length+3)*112+32
-  let x=(1200-totalWidth)/2
-  for(const ch of digits){ctx.fillStyle='#f4f5ef';ctx.fillRect(x,270,100,142);ctx.fillStyle='#17242b';ctx.font='bold 94px Arial';ctx.textAlign='center';ctx.fillText(ch,x+50,373);x+=112}
-  ctx.fillStyle='#f0f0e8';ctx.fillRect(x,270,100,142);ctx.fillStyle='#17242b';ctx.font='bold 94px Arial';ctx.textAlign='center';ctx.fillText('.',x+50,373);x+=112
-  for(const ch of fraction){ctx.fillStyle='#f0d9d6';ctx.fillRect(x,270,100,142);ctx.fillStyle='#b73535';ctx.font='bold 94px Arial';ctx.textAlign='center';ctx.fillText(ch,x+50,373);x+=112}
-  ctx.textAlign='left';ctx.fillStyle='#dcebf1';ctx.font='28px Arial';ctx.fillText('TARİX: '+dateText(record.observed_at),100,480)
-  const meter=current?.meter_number||'—';ctx.fillText('SAYĞAC №: '+meter,100,570)
-  ctx.fillStyle='rgba(255,255,255,.72)';ctx.font='22px Arial';ctx.fillText('HUT · Şəxsi kommunal uçot',100,660)
-  const link=document.createElement('a');link.download='azersu-gosterici-'+String(record.observed_at).slice(0,10)+'.png';link.href=canvas.toDataURL('image/png');link.click()
-  setNotice('Azərsu üçün göstərici şəkli hazırlandı.')
+  ctx.fillStyle='#171513';ctx.fillRect(0,0,1200,900)
+  // Round, slightly aged meter housing inspired by the user's real SSS-15 meter.
+  const cx=600,cy=420,r=385
+  let g=ctx.createRadialGradient(cx-90,cy-120,80,cx,cy,r+30);g.addColorStop(0,'#f0eee3');g.addColorStop(.72,'#d7d2c2');g.addColorStop(1,'#77766e')
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill()
+  ctx.lineWidth=24;ctx.strokeStyle='#8d8b80';ctx.stroke()
+  ctx.beginPath();ctx.arc(cx,cy,r-27,0,Math.PI*2);ctx.lineWidth=10;ctx.strokeStyle='#4c7890';ctx.stroke()
+  // Subtle wear and dirt on the pale meter face.
+  for(let i=0;i<180;i++){const x=150+((i*197)%900),y=55+((i*113)%730);ctx.fillStyle=i%3===0?'rgba(95,76,52,.07)':'rgba(255,255,255,.09)';ctx.beginPath();ctx.arc(x,y,(i%4)+1,0,Math.PI*2);ctx.fill()}
+  ctx.textAlign='center';ctx.fillStyle='#52758a';ctx.font='bold 58px Arial';ctx.fillText('SSS-15',600,190)
+  ctx.fillStyle='#52758a';ctx.font='bold 35px Arial';ctx.fillText('SU SAYĞACI',600,245)
+  ctx.fillStyle='#77766e';ctx.font='22px Arial';ctx.fillText('Q 3.5  ·  40°C',370,305)
+  ctx.fillText('PN 16 bar',825,305)
+  ctx.fillStyle='#5d5a50';ctx.font='21px Arial';ctx.textAlign='left';ctx.fillText('№ '+(current?.meter_number||'—'),285,365)
+  // Mechanical counter window with black whole-m³ drums and red decimal drums.
+  const wx=225,wy=410,ww=750,wh=180
+  ctx.fillStyle='#343633';ctx.fillRect(wx-9,wy-9,ww+18,wh+18)
+  const wg=ctx.createLinearGradient(0,wy,0,wy+wh);wg.addColorStop(0,'#bcb9aa');wg.addColorStop(.18,'#ecebe1');wg.addColorStop(.8,'#d9d6ca');wg.addColorStop(1,'#88877d')
+  ctx.fillStyle=wg;ctx.fillRect(wx,wy,ww,wh)
+  ctx.save();ctx.beginPath();ctx.rect(wx,wy,ww,wh);ctx.clip()
+  const digits=String(whole).padStart(5,'0').slice(-5)
+  const cell=82,gap=9,total=8*cell+7*gap,startX=600-total/2
+  for(let i=0;i<8;i++){
+   const x=startX+i*(cell+gap)
+   ctx.fillStyle=i<5?'#f0efe7':'#ead2ce';ctx.fillRect(x,wy+16,cell,wh-32)
+   // tiny scale marks above the odometer window
+   ctx.strokeStyle='rgba(35,35,30,.38)';ctx.lineWidth=2
+   for(let k=0;k<8;k++){const tx=x+k*cell/8;ctx.beginPath();ctx.moveTo(tx,wy+3);ctx.lineTo(tx,wy+(k%2===0?13:8));ctx.stroke()}
+   const ch=i<5?digits[i]:fraction[i-5]
+   ctx.fillStyle=i<5?'#202322':'#b72f32';ctx.font='bold 91px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ch,x+cell/2,wy+wh/2+4)
+  }
+  ctx.restore()
+  ctx.textBaseline='alphabetic';ctx.textAlign='center';ctx.fillStyle='#77766e';ctx.font='20px Arial';ctx.fillText('m³',1015,535)
+  ctx.fillStyle='#4e7185';ctx.font='bold 25px Arial';ctx.fillText('AZƏRBAYCAN',600,675)
+  ctx.fillStyle='#625f55';ctx.font='22px Arial';ctx.fillText('TARİX: '+dateText(record.observed_at),600,725)
+  ctx.fillStyle='#77766e';ctx.font='19px Arial';ctx.fillText('HUT · Şəxsi kommunal uçot',600,770)
+  const link=document.createElement('a');link.download='su-saygaci-'+String(record.observed_at).slice(0,10)+'.png';link.href=canvas.toDataURL('image/png');link.click()
+  setNotice('Sayğac üslubunda göstərici şəkli hazırlandı.')
  }
  async function deleteReading(id){
   if(!window.confirm('Bu sayğac qeydini silmək istədiyinə əminsən? Bu əməliyyat geri qaytarılmır.'))return
